@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {fresh,transition,report,STAFF} from './recovery-engine.mjs';
+let i=0;
+function e(s,type,fields={}){return transition(s,{id:'T-'+(++i),type,...fields});}
+const intake=(s,contact='C-01',consent=true,urgent=false)=>e(s,'intake',{contact,consent,urgent});
+const missed=(s,id='INQ-1')=>e(s,'missed',{inquiryId:id});
+const run=s=>e(e(s,'advance',{minutes:15}),'worker');
+const queue=()=>missed(intake(fresh()));
+test('intake creates a single inquiry and no transport',()=>{const s=intake(fresh());assert.equal(report(s).inquiries,1);assert.equal(s.actions.length,0);});
+test('exact intake replay returns same state without another inquiry',()=>{const event={id:'INTAKE1',type:'intake',contact:'C-01',consent:true,urgent:false};const s=transition(fresh(),event);assert.equal(transition(s,event),s);});
+test('conflicting event replay fails before mutation',()=>{const t={id:'INTAKE1',type:'intake',contact:'C-01',consent:true,urgent:false};const s=transition(fresh(),t);assert.throws(()=>transition(s,{...t,contact:'C-02'}),/Conflicting replay/);assert.equal(s.inquiries.length,1);});
+test('duplicate missed callbacks create one pending action',()=>{const s=missed(queue());assert.equal(s.actions.length,1);assert.equal(s.audit.at(-1).kind,'duplicate');});
+test('worker does nothing before due time',()=>{const s=e(queue(),'worker');assert.equal(s.actions[0].status,'Queued');});
+test('eligible due action is simulated exactly once',()=>{let s=run(queue());assert.equal(report(s).simulated,1);s=e(s,'worker');assert.equal(s.audit.filter(a=>a.kind==='simulated').length,1);});
+test('staff handles exact request before due, worker skips with owner',()=>{let s=e(queue(),'handled',{inquiryId:'INQ-1',owner:STAFF[1]});assert.equal(s.actions[0].status,'Cancelled');s=run(s);assert.equal(s.actions[0].status,'Skipped');assert.equal(s.inquiries[0].owner,STAFF[1]);assert.match(s.audit.find(a=>a.kind==='skipped').message,/Morgan/);assert.equal(report(s).simulated,0);});
+test('customer reply cancels and assigns staff',()=>{const s=run(e(queue(),'reply',{inquiryId:'INQ-1'}));assert.equal(s.actions[0].status,'Skipped');assert.equal(s.inquiries[0].owner,STAFF[0]);assert.equal(s.inquiries[0].status,'Replied');});
+test('distinct later inquiry for same contact may proceed',()=>{let s=e(queue(),'handled',{inquiryId:'INQ-1',owner:STAFF[1]});s=missed(intake(s),'INQ-2');s=run(s);assert.deepEqual(s.actions.map(a=>a.status),['Skipped','Simulated']);assert.equal(report(s).contacts,1);assert.equal(report(s).inquiries,2);});
+test('no consent never queues even if old inquiry allowed',()=>{let s=run(queue());s=missed(intake(s,'C-01',false),'INQ-2');assert.equal(s.actions.length,1);assert.equal(s.audit.at(-1).kind,'blocked');});
+test('urgent inquiry escalates to human and cannot queue',()=>{const s=missed(intake(fresh(),'C-01',true,true));assert.equal(s.inquiries[0].status,'Escalated');assert.equal(s.inquiries[0].owner,STAFF[0]);assert.equal(s.actions.length,0);});
+test('contact optout cancels all pending, blocks future despite consent',()=>{let s=missed(intake(queue()),'INQ-2');s=e(s,'optout',{inquiryId:'INQ-1'});s=missed(intake(s),'INQ-3');s=run(s);assert.deepEqual(s.actions.map(a=>a.status),['Skipped','Skipped']);assert.equal(report(s).simulated,0);});
+test('opt-out does not suppress another contact',()=>{let s=missed(intake(queue(),'C-02'),'INQ-2');s=run(e(s,'optout',{inquiryId:'INQ-1'}));assert.deepEqual(s.actions.map(a=>a.status),['Skipped','Simulated']);});
+test('paused worker does not process overdue action; resume rechecks permission',()=>{let s=e(queue(),'pause');s=run(s);assert.equal(s.actions[0].status,'Queued');s=e(s,'handled',{inquiryId:'INQ-1',owner:STAFF[0]});s=e(e(s,'pause'),'worker');assert.equal(s.actions[0].status,'Skipped');});
+test('worker retains action when paused and can simulate after resume',()=>{let s=run(e(queue(),'pause'));s=e(e(s,'pause'),'worker');assert.equal(s.actions[0].status,'Simulated');});
+test('handled inquiry does not rearm on another missed callback',()=>{let s=e(queue(),'handled',{inquiryId:'INQ-1',owner:STAFF[0]});s=missed(s);assert.equal(s.actions.length,1);assert.equal(s.actions[0].status,'Cancelled');});
+test('invalid staff/contacts rejected and original state unchanged',()=>{const s=queue();assert.throws(()=>e(s,'handled',{inquiryId:'INQ-1',owner:'Bad'}));assert.throws(()=>intake(s,'real email'));assert.equal(s.inquiries[0].status,'Waiting');});
+test('state round trip retains event idempotency and canceled actions',()=>{const ev={id:'I1',type:'intake',contact:'C-01',consent:true,urgent:false};let s=transition(fresh(),ev);s=missed(s);s=e(s,'reply',{inquiryId:'INQ-1'});s=JSON.parse(JSON.stringify(s));assert.equal(transition(s,ev),s);assert.equal(run(s).actions[0].status,'Skipped');});
+test('special event key remains data, not prototype',()=>{const ev={id:'__proto__',type:'intake',contact:'C-01',consent:true,urgent:false};const s=transition(fresh(),ev);assert.equal(transition(s,ev),s);assert.ok(Object.hasOwn(s.events,'__proto__'));});

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airward | Callback Recovery Desk</title><meta name="description" content="Independent HVAC workflow project: simulate callback handoff and prevent stale reminders.">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="recovery.css"></head>
+<body><div class="wrap"><header class="header"><a class="brand" href="index.html"><span class="logo">A·</span>Airward <span class="tagline">/ Operations</span></a><nav class="nav"><a class="btn ghost" href="hvac.html">HVAC project ↗</a></nav></header>
+<main class="recovery">
+<section class="rhero"><div><p class="eyebrow">HVAC operations / Workflow assurance</p><h1>Never chase a customer twice.</h1><p>Track missed callbacks, give each enquiry an owner and stop stale follow-ups before the next worker run.</p><div class="proof"><span class="dot"></span> Local simulation · fictional contacts · no messages or bookings</div></div>
+<div class="clock"><p class="eyebrow">Simulation clock</p><strong id="clock">00:00</strong><p id="worker-status">Worker ready</p><div class="rbuttons"><button class="btn ghost" id="advance">+15 minutes</button><button class="btn dark" id="run">Run worker</button><button class="btn ghost" id="pause">Pause worker</button></div></div></section>
+<div class="statrow" id="metrics" aria-label="Workflow metrics"></div>
+<div class="rgrid">
+<section class="panel intake"><p class="eyebrow">01 / Intake</p><h2>Create a sample enquiry</h2><p class="fine">Contacts and staff are fictional. Permission is per enquiry and resets after capture; opt-out applies to the entire contact.</p>
+<form id="intake"><label for="contact">Sample contact</label><select id="contact"><option value="C-01">Sample household A</option><option value="C-02">Sample household B</option></select>
+<label class="checkbox"><input type="checkbox" id="consent">Permission for a service follow-up</label>
+<label class="checkbox"><input type="checkbox" id="urgent">Urgent issue — human escalation only</label>
+<button class="btn" type="submit">Capture enquiry</button><button class="btn ghost" type="button" id="replay">Replay last intake event</button></form>
+<div class="notice"><b>Try the handoff:</b> Grant permission, capture an enquiry, record a missed callback, mark it handled, then advance time and run the worker.</div>
+</section>
+<section class="panel work"><p class="eyebrow">02 / Dispatch</p><h2>Enquiry workspace</h2><label for="selected">Select enquiry</label><select id="selected" disabled><option>No enquiries yet</option></select><div id="detail" class="detail">Capture a sample enquiry to begin.</div><div class="rbuttons"><button id="missed" class="btn" disabled>Record missed callback</button><button id="reply" class="btn ghost" disabled>Customer replied</button></div><label for="owner">Staff owner</label><select id="owner"><option>Alex · Dispatch</option><option>Morgan · Service desk</option></select><div class="rbuttons"><button id="handled" class="btn dark" disabled>Mark handled</button><button id="optout" class="btn ghost danger" disabled>Contact opted out</button></div>
+</section>
+</div>
+<section class="panel tablepanel"><p class="eyebrow">03 / Queue</p><h2>Follow-up actions</h2><p class="fine">A due action must pass its permission and inquiry-state checks again at execution time. No transport is connected.</p><div id="queue" class="table-scroll"></div></section>
+<section class="panel tablepanel"><div class="toolbar"><div><p class="eyebrow">04 / Evidence</p><h2>Audit trail</h2></div><div class="rbuttons"><button id="download" class="btn ghost">Export audit JSON</button><button id="reset" class="btn ghost">Reset sample data</button></div></div><p id="feedback" class="feedback" role="status" aria-live="polite"></p><ol id="audit" class="audit" aria-label="Audit events"></ol></section>
+<section class="notice"><b>Integration scope:</b> This independent browser-local workflow harness is separate from the public booking form. It does not connect to GHL, n8n or a production CRM, and it does not certify compliance or concurrency safety.</section></main><footer class="foot"><span>Independent project by Arbab Shaikh · Synthetic workflow records only</span><a href="https://github.com/arbabshaikh2/service-leadbook-showcase">Source code ↗</a></footer></div>
+<script type="module" src="recovery-ui.mjs"></script></body></html>

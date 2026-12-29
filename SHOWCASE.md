@@ -23,3 +23,10 @@
 ## What can be adapted
 
 Each fictional independent project can be restyled with a real client's branding, forms, business fields and schedule. Real production delivery requires authorized GHL account access, calendars, sending permissions, real data storage, authentication, server-side idempotency, delivery monitoring and end-to-end integration tests. No real contacts, appointments, commercial results or external messages are asserted here.
+
+## New operational workflow: Airward callback recovery
+**Problem:** A reminder scheduled after a missed callback may become stale when a staff member already handles that exact enquiry. Avoid duplicate follow-ups without suppressing unrelated new enquiries.
+
+**Walkthrough:** [Open the callback recovery desk](recovery.html). Grant synthetic permission, capture a sample enquiry, replay the original event, record a missed callback, select Morgan and mark handled. Advance 15 minutes and run the worker. The job is Skipped, with Morgan listed in its reason and audit. Try a new enquiry from the same household, a no-consent enquiry, an urgent escalation, and a contact opt-out. Export the JSON audit. The system records simulated actions only.
+
+**Showcase caption:** Built an independent HVAC callback recovery workflow that rechecks consent and staff ownership at execution time, deduplicates events, prevents stale reminders after handoff and provides an auditable local trace. A provider-neutral workflow prototype using sample records; no production CRM, sending or commissioned client work.

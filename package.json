@@ -1,1 +1,1 @@
-{"name":"service-leadbook-showcase","private":true,"type":"module","scripts":{"test":"node --test test.mjs","generate":"node generate.mjs"}}
+{"name":"service-leadbook-showcase","private":true,"type":"module","scripts":{"test":"node --test test.mjs recovery.test.mjs","generate":"node generate.mjs"}}
