@@ -30,3 +30,10 @@ Each fictional independent project can be restyled with a real client's branding
 **Walkthrough:** [Open the callback recovery desk](recovery.html). Grant synthetic permission, capture a sample enquiry, replay the original event, record a missed callback, select Morgan and mark handled. Advance 15 minutes and run the worker. The job is Skipped, with Morgan listed in its reason and audit. Try a new enquiry from the same household, a no-consent enquiry, an urgent escalation, and a contact opt-out. Export the JSON audit. The system records simulated actions only.
 
 **Showcase caption:** Built an independent HVAC callback recovery workflow that rechecks consent and staff ownership at execution time, deduplicates events, prevents stale reminders after handoff and provides an auditable local trace. A provider-neutral workflow prototype using sample records; no production CRM, sending or commissioned client work.
+
+## Keyboard-accessible lead operations
+A real keyboard navigation defect was reproduced in the published independent pipeline: moving a request from New to Qualified left focus on the page body. v1.2 preserves focus on the moved request, scrolls the stage selector into view, reports stage changes/conflicts, and keeps the details dialog's background inert until closed.
+
+**Walkthrough:** Open the roofing project, try an invalid sample request, then submit fictional details, a sample time window and the preview acknowledgement. Open the owner workspace, use Arrow Down on a stage selector, then Tab to View request & log. Press Enter and Escape to verify focus return.
+
+**Showcase caption:** Improved keyboard reliability in an independent lead-to-booking workflow: reproduced a focus loss, fixed it using stable record IDs, added accessible status feedback and modal focus return, and tested at desktop/mobile viewport widths. See the scoped accessibility record. No full WCAG, native CRM or commissioned-client claim.
