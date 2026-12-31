@@ -37,3 +37,10 @@ A real keyboard navigation defect was reproduced in the published independent pi
 **Walkthrough:** Open the roofing project, try an invalid sample request, then submit fictional details, a sample time window and the preview acknowledgement. Open the owner workspace, use Arrow Down on a stage selector, then Tab to View request & log. Press Enter and Escape to verify focus return.
 
 **Showcase caption:** Improved keyboard reliability in an independent lead-to-booking workflow: reproduced a focus loss, fixed it using stable record IDs, added accessible status feedback and modal focus return, and tested at desktop/mobile viewport widths. See the scoped accessibility record. No full WCAG, native CRM or commissioned-client claim.
+
+## Quote-to-job allocation assurance
+**Problem:** One approved quote may become several jobs; a duplicated line allocation or a missing current job can be difficult to spot by looking only at the quote status. The independent [allocation review](quote-audit.html) compares exact quote-line and work-allocation identifiers and quantities, distinguishes valid splits from overallocated, partial, absent, unapproved and unmatched work, separately flags unscheduled allocations, and exports a read-only review queue.
+
+**Walkthrough:** Open the sample and inspect Q-101/L1 (2 approved vs 4 allocated), Q-101/L2 (valid split), Q-103/L1 (converted, canceled allocation excluded), and Q-105/L1 (balanced quantity, unscheduled). Filter the queue or upload normalized fictional CSVs and export the results. Nothing is submitted to a CRM.
+
+**Showcase caption:** Built an independent quote-to-job reconciliation workspace for service businesses. It checks line allocations without treating legitimate job splits as duplicates, highlights scope and scheduling review flags, and produces a local CSV review queue. Tested exact fractional quantities, invalid/duplicate records, upload, filtering, export, and mobile/desktop browser workflows. Synthetic and provider-neutral; no native CRM connection, client history or reported financial savings.
